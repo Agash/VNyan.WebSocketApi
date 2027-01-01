@@ -13,6 +13,9 @@ internal static class RpcJson
     {
         Converters =
         {
+            new TextConverter(),
+            new FlagConverter(),
+            new WholeNumberConverter(),
             new NumberConverter(),
             new DurationConverter(),
             new VectorConverter(),

@@ -128,6 +128,30 @@ public sealed class RpcSessionTests
         RpcErrorCode.InvalidParameters
     )]
     [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"parameter.getNumber","params":{"name":5}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"parameter.setTexts","params":{"values":{"Title":5}}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"parameter.watchNumbers","params":{"names":[true]}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"trigger.call","params":{"name":"wave","numbers":["1"]}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"trigger.call","params":{"name":"wave","numbers":[1.5]}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
+        """{"jsonrpc":"2.0","id":1,"method":"net.sendRpc","params":{"name":"wave","toSelf":"yes"}}""",
+        RpcErrorCode.InvalidParameters
+    )]
+    [DataRow(
         """{"jsonrpc":"2.0","id":1,"method":"parameter.setNumbers","params":{"values":{"Speed":"fast"}}}""",
         RpcErrorCode.InvalidParameters
     )]
