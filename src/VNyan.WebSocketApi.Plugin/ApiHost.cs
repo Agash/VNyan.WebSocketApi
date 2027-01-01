@@ -19,6 +19,9 @@ internal sealed class ApiHost : MonoBehaviour
     /// <summary>Gets the layer with the bones the applications hold.</summary>
     public PoseLayer Pose { get; } = new();
 
+    /// <summary>Gets the blend shapes of the meshes the applications hold.</summary>
+    public MeshShapes Meshes { get; private set; } = null!;
+
     /// <summary>Gets VNyan's version.</summary>
     public string AppVersion { get; private set; } = string.Empty;
 
@@ -49,6 +52,7 @@ internal sealed class ApiHost : MonoBehaviour
     {
         _ = _connections.Remove(connection);
         Pose.Held.Release(connection);
+        Meshes.ReleaseAll(connection);
     }
 
     [SuppressMessage(
@@ -74,6 +78,7 @@ internal sealed class ApiHost : MonoBehaviour
     {
         AppVersion = Application.version;
         UnityVersion = Application.unityVersion;
+        Meshes = gameObject.AddComponent<MeshShapes>();
         _server = new ApiServer(this);
         _avatar = new AvatarMonitor(this);
         VNyanCallbacks.Register(this);

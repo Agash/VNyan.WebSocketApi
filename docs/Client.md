@@ -53,8 +53,9 @@ await vnyan.BlendShapes.ClearOverrideAsync("Joy");
 An override goes over the face tracking until it is cleared, also when your application is gone. Node graphs share the
 overrides. Values go from 0 to 1; VNyan's own windows show them as 0 to 100.
 
-`SetMeshOverrideAsync` does the same for the blend shapes of the avatar's meshes, whose names `vnyan.Avatar.GetAsync()`
-lists.
+`SetMeshOverrideAsync` holds a blend shape of the avatar's meshes, such as one no expression uses.
+`vnyan.Avatar.GetAsync()` lists their names, in which upper and lower case differ. They are given back when the
+connection ends.
 
 ## Bones
 

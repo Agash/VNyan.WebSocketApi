@@ -5,7 +5,7 @@ namespace VNyan.WebSocketApi;
 /// <summary>The bones the applications hold, and who holds them. The one who held a bone last has it.</summary>
 internal sealed class HeldBones
 {
-    private readonly Dictionary<Bone, (object Owner, BonePose Pose)> _bones = [];
+    private readonly HeldValues<Bone, BonePose> _bones = new();
     private (object Owner, Vector3? Position, Quaternion? Rotation)? _root;
 
     /// <summary>Gets a value indicating whether anything is held.</summary>
@@ -18,14 +18,13 @@ internal sealed class HeldBones
     public Quaternion? RootRotation => _root?.Rotation;
 
     /// <summary>How a bone is held, or null when it is not.</summary>
-    public BonePose? Find(Bone bone) =>
-        _bones.TryGetValue(bone, out (object Owner, BonePose Pose) held) ? held.Pose : null;
+    public BonePose? Find(Bone bone) => _bones.TryGet(bone, out BonePose held) ? held : null;
 
     public void Hold(object owner, IEnumerable<BonePose> bones)
     {
         foreach (BonePose pose in bones)
         {
-            _bones[pose.Bone] = (owner, pose);
+            _bones.Hold(owner, pose.Bone, pose);
         }
     }
 
@@ -42,16 +41,7 @@ internal sealed class HeldBones
     /// <summary>Gives back what one of them holds.</summary>
     public void Release(object owner)
     {
-        foreach (
-            Bone bone in _bones
-                .Where(held => held.Value.Owner == owner)
-                .Select(static held => held.Key)
-                .ToArray()
-        )
-        {
-            _ = _bones.Remove(bone);
-        }
-
+        _bones.ReleaseAll(owner);
         if (_root?.Owner == owner)
         {
             _root = null;

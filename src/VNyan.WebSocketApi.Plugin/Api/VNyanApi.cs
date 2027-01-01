@@ -9,7 +9,7 @@ internal sealed class VNyanApi(ApiHost host, ApiConnection connection) : IVNyanA
 
     public ITriggersApi Triggers { get; } = new TriggersApi();
 
-    public IBlendShapesApi BlendShapes { get; } = new BlendShapesApi();
+    public IBlendShapesApi BlendShapes { get; } = new BlendShapesApi(host.Meshes, connection);
 
     public IAvatarApi Avatar { get; } = new AvatarApi();
 

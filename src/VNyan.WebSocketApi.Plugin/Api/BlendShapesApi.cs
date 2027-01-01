@@ -3,7 +3,7 @@ using VNyanInterface;
 namespace VNyan.WebSocketApi.Api;
 
 /// <inheritdoc/>
-internal sealed class BlendShapesApi : IBlendShapesApi
+internal sealed class BlendShapesApi(MeshShapes meshes, ApiConnection connection) : IBlendShapesApi
 {
     private static IAvatarInterface Avatar => VNyanInterface.VNyanInterface.VNyanAvatar;
 
@@ -28,19 +28,8 @@ internal sealed class BlendShapesApi : IBlendShapesApi
         }
     }
 
-    public void SetMeshOverrides(Dictionary<string, float> values)
-    {
-        foreach ((string name, float value) in values)
-        {
-            Avatar.setMeshBlendshapeOverride(name, value);
-        }
-    }
+    public void SetMeshOverrides(Dictionary<string, float> values) =>
+        meshes.Hold(connection, values);
 
-    public void ClearMeshOverrides(string[] names)
-    {
-        foreach (string name in names)
-        {
-            Avatar.clearMeshBlendshapeOverride(name);
-        }
-    }
+    public void ClearMeshOverrides(string[] names) => meshes.Release(names);
 }

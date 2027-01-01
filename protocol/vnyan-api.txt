@@ -115,9 +115,9 @@ method blendShape.setOverrides | Holds blend shapes at values, over the tracking
   numbers values | The values by the names of the blend shapes.
 method blendShape.clearOverrides | Gives blend shapes back to the tracking.
   string[] names | The names of the blend shapes.
-method blendShape.setMeshOverrides | Holds blend shapes of the meshes at weights, on every mesh of the avatar that has them.
-  numbers values | The weights by the names in the mesh.
-method blendShape.clearMeshOverrides | Ends overrides of blend shapes of the meshes.
+method blendShape.setMeshOverrides | Holds blend shapes of the meshes at values, on every mesh that has them, until they are cleared or the connection ends.
+  numbers values | The values by the names in the mesh, in which upper and lower case differ.
+method blendShape.clearMeshOverrides | Gives blend shapes of the meshes back.
   string[] names | The names in the mesh.
 
 group avatar Avatar | The avatar VNyan shows.
