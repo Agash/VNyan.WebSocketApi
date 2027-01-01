@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in the plugin or the client is broken or behaves unexpectedly.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version of the plugin or the package
+      placeholder: "e.g. plugin 0.1.0, VNyan.Client 0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: vnyan-version
+    attributes:
+      label: VNyan version
+      placeholder: "e.g. 1.7.5c, with or without the plugin"
+    validations:
+      required: true
+
+  - type: input
+    id: dotnet
+    attributes:
+      label: .NET runtime
+      description: If you use VNyan.Client.
+      placeholder: "e.g. .NET 10.0.8, win-x64, AOT"
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Describe what you expected vs. what occurred.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce it
+      description: The steps, or the smallest code that shows it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: stack
+    attributes:
+      label: Exception / stack trace
+      description: If applicable.
+      render: text

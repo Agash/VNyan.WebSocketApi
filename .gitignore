@@ -1,0 +1,11 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+nuget/
+*.nupkg
+*.snupkg
+artifacts/
+
+[Tt]est[Rr]esults/

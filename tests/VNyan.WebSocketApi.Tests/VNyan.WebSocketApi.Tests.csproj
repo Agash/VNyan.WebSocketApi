@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <!-- The frameworks run at the same time, so each writes its coverage report to its own directory. -->
+    <TestingPlatformCommandLineArguments>--results-directory $(MSBuildProjectDirectory)/TestResults/$(TargetFramework)</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="MSTest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/VNyan.Client/VNyan.Client.csproj" />
+    <ProjectReference Include="../../src/VNyan.Client.DependencyInjection/VNyan.Client.DependencyInjection.csproj" />
+    <ProjectReference Include="../../src/VNyan.WebSocketApi.Core/VNyan.WebSocketApi.Core.csproj" />
+  </ItemGroup>
+</Project>

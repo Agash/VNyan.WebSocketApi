@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VNyan.Client/VNyan.Client.csproj" />
+    <Project Path="src/VNyan.Client.DependencyInjection/VNyan.Client.DependencyInjection.csproj" />
+    <Project Path="src/VNyan.WebSocketApi.Core/VNyan.WebSocketApi.Core.csproj" />
+    <Project Path="src/VNyan.WebSocketApi.Generators/VNyan.WebSocketApi.Generators.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VNyan.WebSocketApi.Tests/VNyan.WebSocketApi.Tests.csproj" />
+  </Folder>
+</Solution>

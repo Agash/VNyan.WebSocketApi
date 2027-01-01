@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>VNyan.Client</PackageId>
+    <Title>VNyan.Client</Title>
+    <Description>.NET client for VNyan: parameters, triggers, dictionaries, blend shapes, bones, Spout2 cameras and VNyanNet through the WebSocket API plugin, and messages to the WebSocket and HTTP receivers VNyan has itself. Native AOT compatible.</Description>
+    <VNyanApiSide>Client</VNyanApiSide>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <CompilerVisibleProperty Include="VNyanApiSide" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="../../protocol/vnyan-api.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- It runs in the compiler only. -->
+    <!-- #pragma warning disable Proj1300 -->
+    <ProjectReference
+      Include="../VNyan.WebSocketApi.Generators/VNyan.WebSocketApi.Generators.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false"
+      PrivateAssets="all"
+    />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VNyan.WebSocketApi.Tests" />
+  </ItemGroup>
+</Project>

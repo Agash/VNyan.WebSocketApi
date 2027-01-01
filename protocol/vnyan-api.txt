@@ -1,0 +1,276 @@
+# The VNyan WebSocket API: JSON-RPC 2.0 over a WebSocket, with named parameters. VNyan.WebSocketApi.Generators
+# reads this table and writes both sides from it: the plugin's IVNyanApi, dispatcher and results, and
+# VNyan.Client's methods, records and events.
+#
+# Each line at the margin declares one thing, and the indented lines below it are its fields:
+#
+#   protocol <number>
+#   error <name> <code> | <summary>
+#   enum <name> | <summary>                     fields: <value> | <summary>
+#   record <name> | <summary>                   fields: <type> <name> | <summary>
+#   group <prefix> <name> | <summary>           the methods <prefix>.*, and what the client calls them
+#   method <name> [-> <type>] | <summary>       fields: its parameters
+#   session <name> [-> <type>] | <summary>      a method each connection answers itself
+#   event <name> <record name> | <summary>      sent to connections subscribed to it
+#   notice <name> <record name> | <summary>     sent to connections that asked for it another way
+#
+# Types: string, int, float, bool, duration (milliseconds), vector ([x, y, z]), quaternion ([x, y, z, w]),
+# color ("#rrggbb"), numbers (an object of numbers by name), texts (an object of texts by name), a record or an enum of
+# this table, and <type>[] for a list of one. <type>? may be missing or null. A method without a result answers null.
+
+protocol 1
+
+error parseError -32700 | The frame is not JSON.
+error invalidRequest -32600 | The JSON is not a JSON-RPC 2.0 request.
+error methodNotFound -32601 | The plugin has no such method.
+error invalidParameters -32602 | A parameter is missing or has the wrong type or value.
+error internalError -32603 | VNyan failed to do it.
+error notFound -32001 | The camera, player or avatar does not exist.
+error unauthorized -32002 | The connection is not paired, or the pairing token is wrong.
+error tooManyAttempts -32003 | The address gave too many wrong pairing tokens and has to wait a minute.
+
+record ApiInfo | The plugin, and the VNyan it runs in.
+  string pluginVersion | The plugin's version.
+  int protocolVersion | The version of this protocol the plugin speaks.
+  string appVersion | VNyan's version.
+  string unityVersion | The version of Unity that VNyan runs on.
+
+session auth.pair -> ApiInfo | Pairs the connection. Until then every other method answers unauthorized.
+  string token | The pairing token, which the plugin's window in VNyan copies to the clipboard.
+session events.subscribe -> string[] | Subscribes the connection to events, and answers with those the plugin has.
+  string[] events | The names of the events.
+session events.unsubscribe | Ends subscriptions.
+  string[] events | The names of the events.
+
+group parameter Parameters | The parameters of VNyan's node graphs. Their names ignore case, and VNyan has no list of them.
+
+record HeartRate | What VNyan's heart rate monitor says.
+  float beatsPerMinute | The heart beats in a minute.
+  float percent | Where that is between 30 and 300 beats, in percent.
+
+method parameter.getNumber -> float | A number parameter. One that was never set is 0.
+  string name | Its name.
+method parameter.getText -> string | A text parameter. One that was never set is empty.
+  string name | Its name.
+method parameter.setNumbers | Sets number parameters in the same frame. One that does not exist yet does from then on.
+  numbers values | The numbers by the names of the parameters.
+method parameter.setTexts | Sets text parameters in the same frame. One that does not exist yet does from then on.
+  texts values | The texts by the names of the parameters.
+method parameter.fill -> string | Fills the parameters into a text, as VNyan's nodes do.
+  string text | The text, with the parameters written as VNyan's nodes take them.
+method parameter.heartRate -> HeartRate | The heart rate.
+method parameter.watchNumbers -> numbers | Answers with number parameters, and sends this connection parameter.numberChanged when one changes.
+  string[] names | The names of the parameters.
+method parameter.watchTexts -> texts | Answers with text parameters, and sends this connection parameter.textChanged when one changes.
+  string[] names | The names of the parameters.
+method parameter.unwatch | Ends watches of this connection, of numbers and of texts.
+  string[]? names | The names of the parameters; all of them when none are given.
+
+notice parameter.numberChanged NumberChanged | A number parameter this connection watches has changed.
+  string name | The parameter's name, as the connection wrote it.
+  float value | Its value.
+notice parameter.textChanged TextChanged | A text parameter this connection watches has changed.
+  string name | The parameter's name, as the connection wrote it.
+  string value | Its value.
+
+group dictionary Dictionaries | The dictionaries of VNyan's node graphs, which hold texts by key.
+
+method dictionary.get -> texts | What a dictionary holds. One that does not exist is empty.
+  string name | The dictionary's name.
+method dictionary.getValue -> string? | One value of a dictionary, or null when it does not have the key.
+  string name | The dictionary's name.
+  string key | The key.
+method dictionary.setValues | Sets values of a dictionary and leaves its others.
+  string name | The dictionary's name.
+  texts values | The values by key.
+method dictionary.clear | Empties a dictionary.
+  string name | The dictionary's name.
+
+group trigger Triggers | The triggers of VNyan's node graphs and plugins.
+
+method trigger.call | Calls a trigger. Whether something listens to it is not known.
+  string name | The trigger's name.
+  int[]? numbers | Up to three whole numbers to go with it; the others are 0.
+  string[]? texts | Up to three texts to go with it; the others are empty.
+method trigger.enqueue | Puts a trigger into a queue, whose triggers are called one after the other.
+  string queue | The queue's name.
+  string name | The trigger's name.
+  duration? wait | How long the queue waits after it, not at all by default.
+  int[]? numbers | Up to three whole numbers to go with it; the others are 0.
+  string[]? texts | Up to three texts to go with it; the others are empty.
+method trigger.resetQueue | Takes the triggers that wait in a queue out of it.
+  string queue | The queue's name.
+
+event trigger.called TriggerCalled | A trigger was called, by a node graph, a plugin or an application, this one included.
+  string name | The trigger's name.
+  int[] numbers | The three whole numbers that went with it.
+  string[] texts | The three texts that went with it.
+
+group blendShape BlendShapes | The blend shapes of the avatar. Values go from 0 to 1.
+
+method blendShape.list -> numbers | The blend shapes as they are in this moment, those of the face tracking included.
+method blendShape.get -> float | A blend shape as the avatar showed it in the last frame.
+  string name | Its name.
+method blendShape.setOverrides | Holds blend shapes at values, over the tracking. Node graphs share these overrides.
+  numbers values | The values by the names of the blend shapes.
+method blendShape.clearOverrides | Gives blend shapes back to the tracking.
+  string[] names | The names of the blend shapes.
+method blendShape.setMeshOverrides | Holds blend shapes of the meshes at weights, on every mesh of the avatar that has them.
+  numbers values | The weights by the names in the mesh.
+method blendShape.clearMeshOverrides | Ends overrides of blend shapes of the meshes.
+  string[] names | The names in the mesh.
+
+group avatar Avatar | The avatar VNyan shows.
+
+record AvatarInfo | The avatar.
+  string? name | The name of its object, or null when none is loaded.
+  AvatarMesh[] meshes | Its meshes that have blend shapes.
+record AvatarMesh | A mesh of the avatar.
+  string name | The name of its object.
+  string[] blendShapes | The names of its blend shapes.
+
+method avatar.get -> AvatarInfo | The avatar with its meshes.
+
+event avatar.changed AvatarChanged | Another avatar was loaded, or the avatar was removed.
+  string? name | The name of its object, or null when none is loaded.
+
+group pose Pose | Bones of the avatar that are held over the tracking, until they are cleared or the connection ends.
+
+enum Bone | A bone of the avatar, as Unity's humanoid skeleton names them.
+  hips | The hips.
+  leftUpperLeg | The left upper leg.
+  rightUpperLeg | The right upper leg.
+  leftLowerLeg | The left lower leg.
+  rightLowerLeg | The right lower leg.
+  leftFoot | The left foot.
+  rightFoot | The right foot.
+  spine | The first bone of the spine.
+  chest | The chest.
+  neck | The neck.
+  head | The head.
+  leftShoulder | The left shoulder.
+  rightShoulder | The right shoulder.
+  leftUpperArm | The left upper arm.
+  rightUpperArm | The right upper arm.
+  leftLowerArm | The left lower arm.
+  rightLowerArm | The right lower arm.
+  leftHand | The left hand.
+  rightHand | The right hand.
+  leftToes | The left toes.
+  rightToes | The right toes.
+  leftEye | The left eye.
+  rightEye | The right eye.
+  jaw | The jaw.
+  leftThumbProximal | The first bone of the left thumb.
+  leftThumbIntermediate | The second bone of the left thumb.
+  leftThumbDistal | The last bone of the left thumb.
+  leftIndexProximal | The first bone of the left index finger.
+  leftIndexIntermediate | The second bone of the left index finger.
+  leftIndexDistal | The last bone of the left index finger.
+  leftMiddleProximal | The first bone of the left middle finger.
+  leftMiddleIntermediate | The second bone of the left middle finger.
+  leftMiddleDistal | The last bone of the left middle finger.
+  leftRingProximal | The first bone of the left ring finger.
+  leftRingIntermediate | The second bone of the left ring finger.
+  leftRingDistal | The last bone of the left ring finger.
+  leftLittleProximal | The first bone of the left little finger.
+  leftLittleIntermediate | The second bone of the left little finger.
+  leftLittleDistal | The last bone of the left little finger.
+  rightThumbProximal | The first bone of the right thumb.
+  rightThumbIntermediate | The second bone of the right thumb.
+  rightThumbDistal | The last bone of the right thumb.
+  rightIndexProximal | The first bone of the right index finger.
+  rightIndexIntermediate | The second bone of the right index finger.
+  rightIndexDistal | The last bone of the right index finger.
+  rightMiddleProximal | The first bone of the right middle finger.
+  rightMiddleIntermediate | The second bone of the right middle finger.
+  rightMiddleDistal | The last bone of the right middle finger.
+  rightRingProximal | The first bone of the right ring finger.
+  rightRingIntermediate | The second bone of the right ring finger.
+  rightRingDistal | The last bone of the right ring finger.
+  rightLittleProximal | The first bone of the right little finger.
+  rightLittleIntermediate | The second bone of the right little finger.
+  rightLittleDistal | The last bone of the right little finger.
+  upperChest | The upper chest.
+record BonePose | How a bone is held. What is missing stays as the tracking has it.
+  Bone bone | The bone.
+  quaternion? rotation | Its rotation, relative to the bone above it.
+  vector? position | Its position, relative to the bone above it.
+  vector? scale | What its own scale is multiplied with.
+
+method pose.setBones | Holds bones. One that is held already is held the new way.
+  BonePose[] bones | The bones.
+method pose.setRoot | Holds the root of the avatar.
+  vector? position | Its position, or the tracking's when missing.
+  quaternion? rotation | Its rotation, or the tracking's when missing.
+method pose.clear | Gives every bone and the root back to the tracking.
+
+group camera Cameras | The cameras VNyan sends to other programs with Spout2.
+
+record SpoutCamera | A Spout2 camera.
+  string sourceName | The name of its Spout2 source.
+  vector position | Its position in the world.
+  quaternion rotation | Its rotation in the world.
+
+method camera.list -> SpoutCamera[] | The Spout2 cameras, VNyan's own included.
+method camera.create | Adds a Spout2 camera, which VNyan's windows do not show. It stays until it is removed or VNyan ends.
+  string sourceName | The name of its Spout2 source, which none of the others has.
+  int width | The picture's width in pixels.
+  int height | The picture's height in pixels.
+  vector position | Its position in the world.
+  quaternion rotation | Its rotation in the world.
+  float focalLength | Its focal length.
+  bool? linkToMain | Whether it is linked to VNyan's main camera, which it is not by default.
+  bool? avatar | Whether it shows the avatar, which it does by default.
+  bool? world | Whether it shows the world, which it does by default.
+  bool? customObjects | Whether it shows custom objects, which it does by default.
+  bool? skybox | Whether it shows the sky, which it does by default.
+method camera.move | Moves or turns a Spout2 camera.
+  string sourceName | The name of its Spout2 source.
+  vector? position | Its new position; it stays where it is when missing.
+  quaternion? rotation | Its new rotation; it stays as it is when missing.
+method camera.remove | Removes a Spout2 camera.
+  string sourceName | The name of its Spout2 source.
+
+group net Net | VNyanNet, which shows the avatars of several people together.
+
+record NetPlayer | A connected player.
+  string name | The player's name.
+  int slot | The player's slot.
+record PlayerSlot | Where the avatar of a slot stands.
+  vector position | Its position.
+  quaternion rotation | Its rotation.
+  vector scale | Its scale.
+
+method net.players -> NetPlayer[] | The connected players.
+method net.setPlayerSlot | Gives a player a slot.
+  string player | The player's name.
+  int slot | The slot.
+method net.getSlot -> PlayerSlot | Where the avatar of a slot stands.
+  int slot | The slot.
+method net.placeSlot | Places the avatar of a slot.
+  int slot | The slot.
+  vector? position | Its position; it stays when missing.
+  quaternion? rotation | Its rotation; it stays when missing.
+  vector? scale | Its scale; it stays when missing.
+method net.sendRpc | Sends a call to every connected player, which the RPC nodes of their graphs get.
+  string name | The call's name.
+  string[]? texts | Up to three texts to go with it; the others are empty.
+  float[]? numbers | Up to three numbers to go with it; the others are 0.
+  bool? toSelf | Whether this VNyan gets it back as well, which it does not by default.
+
+event net.rpcCalled RpcCalled | A player sent a call.
+  string name | The call's name.
+  string player | The name of the player who sent it.
+  string[] texts | The three texts that went with it.
+  float[] numbers | The three numbers that went with it.
+event net.playerConnected PlayerConnected | A player has connected.
+  string player | The player's name.
+event net.playerDisconnected PlayerDisconnected | A player has disconnected.
+  string player | The player's name.
+
+group audioLink AudioLink | AudioLink, which worlds and avatars use to move with the sound.
+
+method audioLink.themeColors -> color[] | The custom theme colors.
+method audioLink.setThemeColors | Sets the theme colors, over the default theme and what is set in VNyan.
+  color[] colors | The four colors.

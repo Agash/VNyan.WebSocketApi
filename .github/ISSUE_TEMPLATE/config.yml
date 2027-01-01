@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: VNyan documentation
+    url: https://vnyan.net/docs
+    about: For questions about VNyan itself, please refer to its documentation.
