@@ -35,7 +35,8 @@ Everything below needs the plugin: reading anything, events, calling triggers di
 
 ## Installing the plugin
 
-1. Put `Agash.VNyan.WebSocketApi.dll` into `Items\Assemblies` in VNyan's folder.
+1. Download `Agash.VNyan.WebSocketApi.dll` from the [releases](https://github.com/Agash/VNyan.WebSocketApi/releases) and
+   put it into `Items\Assemblies` in VNyan's folder.
 2. In VNyan, open Settings, Misc and allow third-party plugins.
 3. Start VNyan again.
 4. Open Plugins, WebSocket API, and press **Copy pairing token**. The window also has the port, 19072 unless you change it.
